@@ -1,0 +1,43 @@
+name: Release
+on:
+  push:
+    tags:
+      - "v*"
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: GUI/package-lock.json
+      - name: Install libusb
+        run: brew install libusb pkg-config
+      - name: Install GUI dependencies
+        run: cd GUI && npm ci
+      - name: Build the release zip
+        run: bash scripts/package-release.sh
+      - name: Require the tag to match the bundled version
+        run: |
+          version=$(python3 -c "import re;print(re.search(r\"'CFBundleShortVersionString':'([^']+)'\",open('scripts/build-gui.sh').read()).group(1))")
+          tag="${GITHUB_REF_NAME#v}"
+          if [ "$tag" != "$version" ]; then
+            echo "Tag v${tag} does not match CFBundleShortVersionString ${version} in scripts/build-gui.sh" >&2
+            exit 1
+          fi
+      - name: Attach the zip to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          zip="build/release/Trackpad-Anything-${version}-macOS-AppleSilicon.zip"
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" \
+              --title "Trackpad Anything ${version}" \
+              --notes "Ad-hoc signed Apple Silicon build. Install steps are in the README. After this asset is uploaded, update version and sha256 in packaging/homebrew/Casks/trackpad-anything.rb and in the homebrew-tap repository. The sha256 file is the hash of the zip."
+          fi
+          gh release upload "$GITHUB_REF_NAME" "$zip" "${zip}.sha256" --clobber

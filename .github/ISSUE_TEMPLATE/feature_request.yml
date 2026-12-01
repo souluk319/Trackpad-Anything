@@ -1,0 +1,41 @@
+name: Feature request
+description: Suggest a change. Hardware reports of something that already fails belong in the bug report.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What you cannot do today, on the trackpad and macOS version you have.
+      placeholder: On macOS 14.7, four-finger swipe on Bluetooth does not reach Mission Control after Enable.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What should it do?
+      description: The behavior you want. If this is a new gesture, say whether you need it on Bluetooth (Apple's driver) or USB (this app's engine).
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      description: Apple menu, About This Mac. Optional if the idea does not depend on a specific release.
+      placeholder: "14.7.2"
+  - type: input
+    id: trackpad
+    attributes:
+      label: Trackpad model
+      description: The code only rewrites Apple's USB-C Magic Trackpad (USB product ID 0x0324). Other hardware needs to be named here so it is not assumed to work.
+      placeholder: Magic Trackpad (USB-C)
+  - type: dropdown
+    id: transport
+    attributes:
+      label: Connection this is about
+      options:
+        - Bluetooth
+        - USB cable
+        - Both
+        - Not specific to a connection
+    validations:
+      required: true

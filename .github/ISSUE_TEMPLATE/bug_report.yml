@@ -23,6 +23,14 @@ body:
       placeholder: 1.1.0, release zip (or built from source at commit …)
     validations:
       required: true
+  - type: input
+    id: trackpad
+    attributes:
+      label: Trackpad model
+      description: The released app only rewrites Apple's USB-C Magic Trackpad (USB product ID 0x0324). Name the model printed on the device or in System Information.
+      placeholder: Magic Trackpad (USB-C), product ID 0x0324
+    validations:
+      required: true
   - type: dropdown
     id: transport
     attributes:
@@ -48,5 +56,16 @@ body:
     id: diagnostics
     attributes:
       label: Diagnostics
-      description: Copy the text from the app's "Device & diagnostics" page. It contains no addresses or keys.
+      description: Copy the text from the app's Device & Diagnostics page. It contains no addresses or keys.
       render: text
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        Paste the status line the Bluetooth page shows after Enable or Restore.
+        If USB was involved, also paste ~/Library/Application Support/TrackpadCompat/helper-gui.log.
+        Write "none" if you have no log. Do not paste com.apple.MobileBluetooth.devices.plist or anything under DevelopmentSigning; those files hold pairing keys and signing material.
+      render: text
+    validations:
+      required: true

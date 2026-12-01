@@ -70,17 +70,16 @@ USB부터 직접 읽어서 해결했고, 블루투스는 훨씬 어려웠어요.
 
 1. [**Releases**](https://github.com/souluk319/Trackpad-Anything/releases/latest)에서 `Trackpad-Anything-x.y.z-macOS-AppleSilicon.zip`을 받아 압축을 풀어요.
 2. **Trackpad Anything.app**을 **응용 프로그램** 폴더로 옮겨요.
-3. **처음 실행할 때:** 공증받지 않은 앱이라 macOS가 경고를 띄워요.
-   앱을 우클릭 → **열기** → **열기**를 누르세요. 또는 시스템 설정 → 개인정보 보호 및 보안에서 **확인 없이 열기**를 눌러요.
+3. **처음 실행할 때:** 릴리스는 공증이 아니라 임시 서명입니다. 다운로드에 격리 속성이 붙으면 macOS가 앱이 **손상되었다**고 하고, 우클릭 열기로는 넘어가지 않습니다. 터미널에서 격리 속성을 지운 뒤 여세요.
+
+   ```sh
+   xattr -dr com.apple.quarantine "/Applications/Trackpad Anything.app"
+   ```
+
+   그래도 "손상되었다"면 [영어 README의 문제 해결](README.md#troubleshooting)을 보세요. v1.1.0 zip 안에 서명 뒤 붙은 `._` 파일 처리가 있습니다.
 4. **손쉬운 사용** 권한을 허용해요. USB 제스처 엔진과 키보드 단축키에 필요해요. 블루투스 제스처는 권한 없이도 동작해요.
 
-<details>
-<summary>터미널이 편하다면</summary>
-
-```sh
-xattr -dr com.apple.quarantine "/Applications/Trackpad Anything.app"
-```
-</details>
+Homebrew 설치, 제거, 기여 방법은 [영어 README](README.md)에 있습니다. 탭 저장소 `souluk319/homebrew-tap`을 올리기 전에는 zip으로 설치하세요.
 
 ## 사용법
 

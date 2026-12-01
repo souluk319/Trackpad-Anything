@@ -29,7 +29,7 @@
 - 알림 센터: Control Center의 clock 메뉴 항목에 AXPress. 전체 화면/메뉴 막대 상태별 실기 검증 필요
 - 찾아보기: macOS 기본 Control+Command+D를 이용. 원격 앱의 키 캡처 영향을 받을 수 있으며 네이티브 force-click 대체라고 표시하지 않음
 - Force Touch 압력 단계, 햅틱 피드백 및 클릭 강도는 **완료하지 않음**. Linux의 보고서 정의에서 압력 바이트를 확인했지만, 압력 임계값 보정 및 하드웨어 햅틱 제어를 검증하지 못했다. 동작하지 않는 스위치를 제공하지 않음
-- Bluetooth 전송은 아직 미구현. USB 연결 사용
+- Bluetooth 제스처는 이 초안의 "전송 미구현"이 아니다. 앱은 `bt-spoof`(`Sources/BluetoothSetup/main.m`)로 Sonoma 블루투스 캐시의 제품 ID를 `0x0324`에서 `0x0265`로 바꿔 macOS 내장 Magic Trackpad 2 드라이버를 쓴다. USB 케이블은 계속 `usb-helper`다.
 - Apple Pencil은 제품 범위에서 제외
 
 ## 검증

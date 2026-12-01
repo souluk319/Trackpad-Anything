@@ -70,9 +70,16 @@ USB 先通过直接读取数据解决了。蓝牙则难得多：Sonoma 会在任
 
 1. 从 [**Releases**](https://github.com/souluk319/Trackpad-Anything/releases/latest) 下载 `Trackpad-Anything-x.y.z-macOS-AppleSilicon.zip` 并解压。
 2. 将 **Trackpad Anything.app** 移到 **应用程序** 文件夹。
-3. **首次打开：** 应用未经公证，macOS 首次会显示警告。
-   右键点按应用 → **打开** → **打开**。或前往“系统设置” → “隐私与安全性”，点按 **仍要打开**。
+3. **首次打开：** 发布包是临时签名，没有公证。下载文件带着隔离属性时，macOS 会提示应用**已损坏**，右键“打开”无法跳过。先在终端清掉隔离属性再打开：
+
+   ```sh
+   xattr -dr com.apple.quarantine "/Applications/Trackpad Anything.app"
+   ```
+
+   如果仍然提示损坏，请看[英文 README 的 Troubleshooting](README.md#troubleshooting)。那里说明了 v1.1.0 压缩包里 `._` 文件的处理办法。
 4. 出现提示时允许 **辅助功能**。USB 手势引擎和键盘快捷键需要此权限，蓝牙手势不需要。
+
+通过 Homebrew 安装、卸载以及参与贡献的步骤写在[英文 README](README.md)。在维护者发布 `souluk319/homebrew-tap` 之前，请用 zip 安装。
 
 ## 使用方法
 

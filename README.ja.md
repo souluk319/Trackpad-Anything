@@ -70,9 +70,16 @@ macOS 15にアップデートせずに、**Bluetooth**でも**USB**でもマル�
 
 1. [**Releases**](https://github.com/souluk319/Trackpad-Anything/releases/latest) から `Trackpad-Anything-x.y.z-macOS-AppleSilicon.zip` をダウンロードして展開します。
 2. **Trackpad Anything.app** を **アプリケーション** フォルダに移動します。
-3. **初回起動時：** 公証されていないアプリのため、macOSが警告を表示します。
-   アプリを右クリック → **開く** → **開く** を選びます。または、システム設定 → プライバシーとセキュリティで **このまま開く** をクリックします。
+3. **初回起動時：** リリースは公証ではなくアドホック署名です。隔離属性が付いたままだと、macOSはアプリが**壊れている**と表示し、右クリックの「開く」では通れません。次のコマンドで隔離属性を外してから開いてください。
+
+   ```sh
+   xattr -dr com.apple.quarantine "/Applications/Trackpad Anything.app"
+   ```
+
+   それでも壊れていると言われる場合は [英語 README の Troubleshooting](README.md#troubleshooting) を見てください。v1.1.0 の zip に含まれる `._` ファイルの扱いが書いてあります。
 4. **アクセシビリティ** の許可を求められたら許可してください。USBジェスチャエンジンとキーボードショートカットに必要です。Bluetoothジェスチャは許可がなくても動作します。
+
+Homebrew でのインストール、アンインストール、貢献手順は [英語 README](README.md) にあります。タップ `souluk319/homebrew-tap` を公開するまでは zip を使ってください。
 
 ## 使い方
 

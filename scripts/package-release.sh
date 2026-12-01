@@ -8,5 +8,15 @@ TC_SIGN=adhoc TC_APP_OUTPUT="$out/Trackpad Anything.app" bash scripts/build-gui.
 # Refuse to ship a helper that still needs a non-system library.
 if otool -L "$out/Trackpad Anything.app/Contents/Resources/usb-helper" | tail -n +2 | grep -v -E '^\s+/(System|usr/lib)/'; then echo "usb-helper links a non-system library" >&2; exit 1; fi
 zip="$out/Trackpad-Anything-$version-macOS-AppleSilicon.zip"
-ditto -c -k --keepParent "$out/Trackpad Anything.app" "$zip"
+# v1.1.0 was zipped without this, so that asset contains AppleDouble (._*) files
+# beside the signed bundle. Later zips must not: an extra file fails the ad-hoc signature.
+/usr/sbin/dot_clean -m "$out/Trackpad Anything.app"
+COPYFILE_DISABLE=1 ditto -c -k --norsrc --keepParent "$out/Trackpad Anything.app" "$zip"
+python3 - "$zip" <<'PY'
+import sys, zipfile
+bad = [n for n in zipfile.ZipFile(sys.argv[1]).namelist() if n.startswith("._") or "/._" in n]
+if bad:
+    print("release zip contains AppleDouble files:", *bad[:20], sep="\n", file=sys.stderr)
+    sys.exit(1)
+PY
 shasum -a 256 "$zip" | tee "$zip.sha256"

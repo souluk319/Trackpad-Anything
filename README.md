@@ -1,243 +1,213 @@
-<div align="center">
+# Trackpad Anything
 
-<h1><img src="docs/images/readme-icon.png" width="64" align="center" alt="Trackpad Anything app icon"> Trackpad Anything</h1>
+**Get a USB-C Magic Trackpad working on macOS Sonoma by handing it to the built-in Magic Trackpad 2 driver.**
 
-### Make the USB‑C Magic Trackpad work on macOS Sonoma
-
-Full multi‑touch gestures over **Bluetooth** and **USB** — without upgrading to macOS 15.
-
-[![macOS 14 Sonoma](https://img.shields.io/badge/macOS-14%20Sonoma-000?logo=apple&logoColor=white)](#requirements)
-[![Apple Silicon](https://img.shields.io/badge/Apple%20Silicon-arm64-E5493F)](#requirements)
+[![macOS 14 Sonoma](https://img.shields.io/badge/macOS-14%20Sonoma-000?logo=apple&logoColor=white)](#supported-macos-and-hardware)
 [![Release](https://img.shields.io/github/v/release/souluk319/Trackpad-Anything?color=E5493F&label=release)](https://github.com/souluk319/Trackpad-Anything/releases/latest)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-8F2721)](LICENSE)
-[![SIP stays on](https://img.shields.io/badge/SIP-stays%20on-2ea44f)](#is-it-safe)
-
-[**Download**](https://github.com/souluk319/Trackpad-Anything/releases/latest) · [How it works](#how-it-works) · [FAQ](#faq)
 
 **English** · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
-<img src="docs/images/menu-bar.png" width="420" alt="Menu bar: mascot with battery level">
+> **Demo GIF:** not recorded yet. The picture below is a placeholder for `docs/demo.gif`. It will not load until that file is added. Do not replace it with a mock-up.
 
-</div>
+<!--
+Demo GIF placeholder. docs/demo.gif is intentionally absent. Do not commit a fabricated GIF or screenshot.
 
----
+Record it on a Mac that is running this app with the USB-C Magic Trackpad:
 
-## The story
+1. macOS screen recording: press Shift-Command-5 and choose Record Selected Portion, or open QuickTime Player and choose File, New Screen Recording.
+2. Keep it to about 10 to 15 seconds. Show the menu-bar battery and one gesture this build actually performs (a four-finger desktop swipe, or Enable Bluetooth Gestures while the trackpad reconnects). Do not caption untested gestures.
+3. Stop the recording. QuickTime writes a .mov, often on the Desktop. Trim with Edit, Trim if you need to.
+4. From the repository root, install ffmpeg and gifski with Homebrew and run the conversion in the shell block under this comment.
+5. If the GIF is larger than about 2 MB, lower the frame rate or the width and convert again.
+6. Commit docs/demo.gif. The image link under this comment already points at that path.
+-->
 
-I spend a lot of my day remote‑controlling other computers with Parsec and Jump Desktop. The thing that makes that bearable is a trackpad: four fingers, swipe, and I'm on a different screen. So I bought Apple's new **Magic Trackpad (USB‑C)**.
+```sh
+brew install ffmpeg gifski
+ffmpeg -i recording.mov -vf "fps=12,scale=960:-1:flags=lanczos" -f yuv4mpegpipe - | gifski --quality 80 -o docs/demo.gif -
+```
 
-It didn't work. The USB‑C model officially needs **macOS 15.1**, and on my Mac it showed up as a plain mouse: no scrolling, no swipes, no Mission Control.
+![Demo placeholder. File docs/demo.gif has not been recorded yet.](docs/demo.gif)
 
-The obvious fix is "just update macOS." I can't. I make music, and my audio plugins aren't ready for Sequoia, so this Mac stays on **macOS 14 Sonoma**. Returning a perfectly good trackpad because of a version number felt wrong, so I took it apart in software instead.
+<img src="docs/images/menu-bar.png" width="420" alt="Menu bar: Trackpad Anything mascot and battery percentage">
 
-First came a USB driver for the cable. Bluetooth was harder: Sonoma throws the trackpad's touch data away before any app can see it. After a lot of dead ends (raw HID reports, L2CAP channels, DriverKit, cache tricks), the answer was smaller than expected. Over Bluetooth, the USB‑C trackpad is really a Magic Trackpad 2 under a new name, and Sonoma already knows how to drive one.
+## Who it's for
 
-**Trackpad Anything** is the result. It brings the USB‑C trackpad to life on Sonoma, without a kernel extension, without turning off SIP, and without a paid developer account. If you're stuck on an older macOS for your own reasons, it's for you too.
+macOS 14 has no Bluetooth driver for the USB-C Magic Trackpad (USB product ID `0x0324`), so the Mac treats it as a plain mouse. This app is for people who need that trackpad on Sonoma anyway. The author stays on Sonoma because music plugins are not ready for a newer macOS.
 
-<div align="center">
-<img src="docs/images/en/bluetooth.png" width="820" alt="Bluetooth page: gestures active through macOS's own driver">
-</div>
+It is not a driver for other trackpad brands, and it is not required on a macOS release where Apple already supports this model. The project's own note is that Apple's support starts in macOS 15.1. The app does not refuse to launch on later systems; its minimum system version is 14.0.
 
-## Features
+## Supported macOS and hardware
+
+What the code and the recorded hardware check actually cover:
 
 | | |
 |---|---|
-| 🛜 **Bluetooth, natively** | One click lets macOS's own Magic Trackpad 2 driver run the USB‑C model. Gestures come from macOS itself, so they feel exactly like the real thing. |
-| 🔌 **USB, too** | A built‑in gesture engine reads the trackpad directly over the cable: pointer, two‑finger scroll, pinch, Spaces, Mission Control, App Exposé and more. |
-| ⌨️ **Keyboard shortcuts** | **⌃⌥⌘←** / **⌃⌥⌘→** switch desktops on *this* Mac with the real swipe animation, even inside a full‑screen remote desktop. Built in, no Karabiner needed. |
-| 🖥 **Remote‑desktop friendly** | Four‑finger swipes and shortcuts move *local* Spaces even while a remote desktop app is full screen. Works with Parsec, Jump Desktop and other remote desktop apps. |
-| 🔋 **Battery in the menu bar** | The mascot plus a battery with the percentage inside. It follows light and dark menu bars. |
-| 🎛 **One app for both** | Pointer, scroll and gesture settings in one place. The optional **settings mirror** applies them to macOS's trackpad preferences while you're on Bluetooth. |
-| 🌐 **Four languages** | English, 한국어, 日本語, 简体中文. Follows your system language, or pick one in the sidebar. |
-| ↩️ **Reversible** | Backups are made automatically. **Restore** puts everything back. |
+| macOS | Built with deployment target **14.0** (`MACOSX_DEPLOYMENT_TARGET`, `LSMinimumSystemVersion`). The Bluetooth cache edit is written for the **Sonoma** layout and stops without writing if that layout does not match. Recorded hardware check: **14.7.2** only. Other 14.x versions are not recorded. |
+| Mac | The published zip is **Apple Silicon**. CI builds it on a `macos-15` runner. An Intel binary is not shipped, and an Intel Mac has not been recorded in the hardware matrix. |
+| Trackpad | Apple USB vendor `0x05ac`, product **`0x0324`** (USB-C Magic Trackpad). Over Bluetooth the app rewrites that one record so macOS sees product **`0x0265`** (Lightning Magic Trackpad 2) and loads the built-in driver. The tool runs only when the cache contains **exactly one** record whose name contains "trackpad". A second trackpad makes it stop. |
+| What it does not do | No kernel extension. It does not turn off SIP, edit firmware, or change pairing keys. |
 
-<table>
-<tr>
-<td><img src="docs/images/en/pointer-and-scroll.png" alt="Pointer & Scroll settings"></td>
-<td><img src="docs/images/en/spaces.png" alt="Spaces: switch local desktops"></td>
-</tr>
-</table>
-
-## Requirements
-
-- macOS **14 Sonoma**, tested on 14.7.2
-- **Apple Silicon** Mac. Intel builds are not provided yet.
-- Magic Trackpad (USB‑C), USB product ID `0x0324`
-- What has been tested, and how to undo or recover: [Testing and recovery](docs/TESTING.md) · [Third‑party notices](docs/THIRD-PARTY.md)
-
-> On macOS 15.1 or later you don't need this app. Apple supports the trackpad there.
+Full matrix and recovery: [docs/TESTING.md](docs/TESTING.md).
 
 ## Install
 
-1. Download `Trackpad-Anything-x.y.z-macOS-AppleSilicon.zip` from [**Releases**](https://github.com/souluk319/Trackpad-Anything/releases/latest) and unzip it.
-2. Move **Trackpad Anything.app** to **Applications**.
-3. **First launch:** the app isn't notarized, so macOS will warn you the first time.
-   Right‑click the app → **Open** → **Open**. Or go to System Settings → Privacy & Security → **Open Anyway**.
-4. Allow **Accessibility** when asked. It's needed for the USB gesture engine and keyboard shortcuts. Bluetooth gestures work without it.
+The release is an ad-hoc signed app (`codesign --sign -`), not an Apple-notarized download. Current release: [v1.1.0](https://github.com/souluk319/Trackpad-Anything/releases/tag/v1.1.0).
 
-<details>
-<summary>Prefer the terminal?</summary>
+### Download the zip
+
+1. Download `Trackpad-Anything-1.1.0-macOS-AppleSilicon.zip` from [Releases](https://github.com/souluk319/Trackpad-Anything/releases/latest) and unzip it.
+2. Move **Trackpad Anything.app** to **Applications**.
+3. Clear the download quarantine flag, then open the app:
+
+   ```sh
+   xattr -dr com.apple.quarantine "/Applications/Trackpad Anything.app"
+   open "/Applications/Trackpad Anything.app"
+   ```
+
+4. If Gatekeeper still asks, right-click the app and choose **Open**. Allow **Accessibility** when macOS asks. USB gestures and the keyboard shortcuts need it. Bluetooth gestures, once enabled, come from Apple's driver and do not.
+
+If macOS says the app is damaged, use [Troubleshooting](#troubleshooting).
+
+### Homebrew
+
+This is a menu-bar **.app**, so the Homebrew package is a [cask](packaging/homebrew/Casks/trackpad-anything.rb), not a formula. The cask installs the signed zip from the GitHub release above (sha256 checked against that asset). `brew install` does not click through Bluetooth setup for you.
+
+The cask works after the maintainer publishes the tap repository `souluk319/homebrew-tap`. Until that repository exists, use the zip. Publishing steps: [packaging/homebrew/PUBLISHING.md](packaging/homebrew/PUBLISHING.md).
 
 ```sh
-xattr -dr com.apple.quarantine "/Applications/Trackpad Anything.app"
+brew tap souluk319/tap
+brew install --cask --no-quarantine souluk319/tap/trackpad-anything
 ```
-</details>
+
+`--no-quarantine` avoids the "damaged app" dialog on this ad-hoc signed build. Without that flag, run the `xattr` command from the zip steps after install.
 
 ## Usage
 
-### Bluetooth (recommended)
+### Bluetooth (the built-in driver)
 
-1. Pair the trackpad over Bluetooth as usual.
-2. Open Trackpad Anything → **Bluetooth** in the sidebar.
+1. Pair the trackpad in System Settings as usual.
+2. Open Trackpad Anything and choose **Bluetooth** in the sidebar.
 3. Click **Enable Bluetooth Gestures** and enter your administrator password.
-4. Bluetooth reconnects for a few seconds. The trackpad then runs on macOS's own driver.
 
-That's it. It keeps working after reboots, even when the app is closed.
-To undo it, click **Restore**.
+Bluetooth drops for a few seconds (keyboards, mice, and headphones included) while `bluetoothd` restarts. The trackpad then stays on macOS's Magic Trackpad 2 driver across reboots, including while this app is quit. **Restore** on the same page puts the product ID back.
 
-> **Charging tip:** plugging the trackpad into *this Mac* with a cable re‑pairs it, and that resets the change. Charge from a wall adapter, or click *Enable* again afterwards.
+Charging the trackpad from this Mac's USB-C port re-pairs it and undoes the change. Charge from a wall adapter, or click **Enable** again afterwards.
 
 ### USB
 
-Plug in the cable and keep the app running in the menu bar. The first time, it asks for your administrator password once to attach its USB helper. Settings live under **Pointer & Scroll**, **Gestures** and **Spaces**.
+Plug in the cable and leave the app running in the menu bar. The first time, macOS asks for an administrator password so `usb-helper` can claim the trackpad's USB interface. Pointer, scroll, and gesture settings for that path are in the app. Quitting the app gives the interface back to macOS.
+
+On Bluetooth, those in-app sliders apply to the USB engine only, unless you turn on **Settings Mirror**. It is off by default. It writes this app's pointer, scroll, and gesture values into macOS trackpad preferences, which are shared with a built-in MacBook trackpad. The app backs up the previous values the first time.
 
 ### Keyboard shortcuts
 
 | Shortcut | Action |
 |---|---|
-| **⌃ Control + ⌥ Option + ⌘ Command + ←** | Previous desktop / full‑screen app |
-| **⌃ Control + ⌥ Option + ⌘ Command + →** | Next desktop / full‑screen app |
+| Control + Option + Command + Left | Previous desktop or full-screen app on this Mac |
+| Control + Option + Command + Right | Next desktop or full-screen app on this Mac |
 
-These switch Spaces on the Mac in front of you, with the same animation as a four‑finger swipe. Turn them on or off under **Shortcuts**. They need Accessibility permission.
-
-<details>
-<summary>Scripting or Karabiner users</summary>
-
-The app also ships a tiny CLI you can call from anywhere:
+They are on by default, need Accessibility, and are consumed so a full-screen remote desktop does not also receive them. Toggle them under **Shortcuts**.
 
 ```sh
 "/Applications/Trackpad Anything.app/Contents/Resources/space-command" left   # or: right
 ```
-</details>
 
-## How it works
+### What was checked on hardware
 
-```mermaid
-flowchart LR
-  subgraph BT[Bluetooth]
-    A[USB‑C trackpad<br/>PID 0x0324] -->|bluetoothd cache<br/>PID → 0x0265| B[macOS Magic Trackpad 2 driver<br/>AppleHSBluetoothDriver]
-    B --> C[Native gestures,<br/>battery]
-  end
-  subgraph USB
-    D[USB‑C trackpad] -->|libusb helper<br/>multitouch mode| E[Trackpad Anything<br/>gesture engine]
-    E --> F[Pointer, scroll, Spaces,<br/>Mission Control]
-  end
-  K[⌃⌥⌘ ← / →] --> E
+On an M1 Pro MacBook Pro running macOS 14.7.2, [docs/TESTING.md](docs/TESTING.md) records: Bluetooth enable, gestures still working after quit and reboot, a cable re-pair undoing the change, USB pointer, two-finger scroll, Spaces and Mission Control, and the keyboard shortcuts. Other Macs and other 14.x versions are not recorded.
+
+The USB engine also contains controls for more gestures (pinch zoom, App Exposé, Launchpad, Show Desktop, and others in `Sources/Core/Options.def`). [GUI/src/features.ts](GUI/src/features.ts) marks several of those as still needing a hardware check, or not finished (Force Click and haptics have no working switch). On Bluetooth, gestures after **Enable** are Apple's driver, not this engine.
+
+<img src="docs/images/en/bluetooth.png" width="720" alt="Bluetooth page: gestures active through macOS's own driver">
+
+## Uninstall
+
+Deleting the app does **not** undo the Bluetooth product-ID change, and it does not put macOS trackpad preferences back.
+
+1. If Settings Mirror is on, click **Restore macOS Settings** on the Bluetooth page.
+2. On that same page, click **Restore** and allow the administrator password. The trackpad is a plain Bluetooth mouse again. (If the app is already gone, plug the trackpad into this Mac once so it re-pairs, or forget it in Bluetooth settings and pair it again. Last-resort cache recovery is in [docs/TESTING.md](docs/TESTING.md).)
+3. On **Device & Diagnostics**, turn off **Open at login**.
+4. Quit Trackpad Anything.
+5. Delete `/Applications/Trackpad Anything.app`, or, after the tap is published:
+
+   ```sh
+   brew uninstall --cask souluk319/tap/trackpad-anything
+   ```
+
+`brew uninstall --zap` also removes this app's own files under `~/Library/Application Support/TrackpadCompat` (settings, USB helper log, settings-mirror backup) and `~/Library/Preferences/org.trackpadcompat.gui.development.plist`. It does not delete the Bluetooth cache or the root-only backup next to it.
+
+## Troubleshooting
+
+**"Trackpad Anything is damaged and can't be opened."** The release is ad-hoc signed, and a quarantined download is what triggers that dialog. Right-click → Open does not clear it. Run:
+
+```sh
+xattr -dr com.apple.quarantine "/Applications/Trackpad Anything.app"
 ```
 
-**Bluetooth.** Over Bluetooth, the USB‑C trackpad speaks the same protocol as the Lightning Magic Trackpad 2, and Sonoma already ships a driver for that one. The only thing in the way is the product ID. Trackpad Anything changes the trackpad's product ID **in the Mac's Bluetooth device cache** from `0x0324` to `0x0265`, then restarts `bluetoothd`. macOS picks the built‑in driver as if it were the Lightning model.
+The **v1.1.0** zip also contains AppleDouble files (`._*`) inside the bundle, added by `ditto` after the app was signed. Unzip tools other than Archive Utility can leave those files in place, and an extra file in the bundle fails the signature check. If it still will not open:
 
-- **Changed:** two product‑ID fields of that one trackpad's record (`HIDProductID` and the Device ID record in `SdpCache`).
-- **Never touched:** firmware, system files, SIP, pairing keys, other devices.
-- If the cache format isn't exactly what's expected, the tool stops without writing anything.
-- A root‑only backup is kept next to the cache (`…devices.plist.tc-before-pid-spoof`).
+```sh
+find "/Applications/Trackpad Anything.app" -name '._*' -delete
+xattr -dr com.apple.quarantine "/Applications/Trackpad Anything.app"
+```
 
-**USB.** A small root helper (`usb-helper`, libusb) borrows the trackpad's multitouch interface while the app runs. It switches the trackpad to multitouch mode and streams raw frames to the gesture engine, which posts standard macOS events. When the app quits, the helper hands the interface back to macOS.
+Later release zips are built with resource forks excluded. The 1.1.0 asset on GitHub is unchanged.
 
-**Shortcuts.** The app watches for ⌃⌥⌘←/→, consumes them so a remote app doesn't also receive them, and asks the gesture engine for a native Dock swipe. That's why the switch happens on your Mac, not on the remote one.
+**Enable says the cache layout was unexpected.** `bt-spoof` writes nothing, not even the backup. The Sonoma layout this build knows is documented in [Sources/BluetoothSetup/main.m](Sources/BluetoothSetup/main.m). Open an issue and include the macOS version. Do not paste `com.apple.MobileBluetooth.devices.plist`; it holds pairing keys.
 
-Getting here took some digging. On Sonoma, the raw Bluetooth touch reports (`0x31`) are dropped before they reach user space, and the L2CAP channels belong to `bluetoothd`. The full write‑up is in [docs/BLUETOOTH-INVESTIGATION.ko.md](docs/BLUETOOTH-INVESTIGATION.ko.md) (Korean).
+**Enable says it could not find the trackpad, or found more than one.** Pair exactly one device whose Bluetooth name contains "trackpad", then try again. Two Magic Trackpads are refused on purpose.
 
-## Is it safe?
+**Gestures died after a macOS update, or after charging from this Mac.** Click **Enable Bluetooth Gestures** again. A minor update can rewrite the cache. A layout change makes the tool stop instead of writing.
 
-- **No kext, no SIP changes, no system files modified.** On Bluetooth, the driver doing the work is Apple's own.
-- Admin rights are used only for the two small helpers. Both are inside the app bundle and readable in this repo.
-- Everything is reversible: **Restore** in the app, or re‑pair the trackpad.
-- The settings mirror is **off by default**. macOS trackpad preferences are shared by every trackpad, including a MacBook's built‑in one, so the app warns you before writing them and backs up the previous values.
+**System Information still shows product ID 0x0324.** Expected. That field is not what selects the driver.
 
-## Status
+**USB pointer or shortcuts do nothing.** Allow Trackpad Anything under System Settings → Privacy & Security → Accessibility. The USB helper log is `~/Library/Application Support/TrackpadCompat/helper-gui.log`.
 
-| Feature | Bluetooth | USB |
-|---|:-:|:-:|
-| Recognized as a trackpad by macOS | ✅ | — |
-| Pointer, two‑finger scroll | ✅ | ✅ |
-| Spaces swipe, Mission Control | 🍎 | ✅ |
-| ⌃⌥⌘←/→ desktop shortcuts | ✅ | ✅ |
-| Battery in the menu bar | ✅ | ✅ |
-| Pinch, App Exposé, Launchpad, Show Desktop | 🍎 | 🧪 |
-| Force Click, haptics | 🍎 🧪 | ❌ |
+**Every Bluetooth device disconnects for a few seconds.** Expected. Apply and Restore restart `bluetoothd`.
 
-✅ verified on hardware · 🍎 handled by Apple's own driver, which also loads its haptics (Actuator) interface · 🧪 implemented, needs more testing · ❌ not available
-
-Tested on an M1 Pro MacBook Pro running macOS 14.7.2. Reports from other Macs are very welcome. Please [open an issue](https://github.com/souluk319/Trackpad-Anything/issues).
+**Administrator password prompt.** Only for `bt-spoof` (the Bluetooth cache) and `usb-helper` (the USB interface). Both binaries are inside the app bundle.
 
 ## FAQ
 
-<details><summary><b>Why not just upgrade to macOS 15?</b></summary>
-If you can, do. Some setups can't: audio plugins, managed machines, older software. This project is for them.
-</details>
+**Why not upgrade macOS?** If you can, you do not need the Bluetooth workaround. This project is for a Mac that stays on Sonoma.
 
-<details><summary><b>Does it survive reboots and macOS updates?</b></summary>
-Reboots: yes. Minor macOS updates may rewrite the Bluetooth cache. If gestures stop, open the app and click <i>Enable</i> again. If an update changes the cache format, the tool refuses to write and tells you.
-</details>
+**Does it survive a reboot?** Yes. The cache edit is what matters, not whether the app is running. See the update note above.
 
-<details><summary><b>Intel Macs?</b></summary>
-Not yet. The release is Apple Silicon only, because the bundled libusb is arm64. Building from source on Intel should work. A universal build is planned.
-</details>
+**Intel Macs?** Not in the published zip. The bundled `usb-helper` is linked against the arm64 libusb used on the build machine. Building from source on Intel is not a tested configuration.
 
-<details><summary><b>Why does the app ask for my administrator password?</b></summary>
-To edit the Bluetooth cache, which is root‑only, and to start the USB helper. Nothing else runs with elevated rights.
-</details>
+**Where are the other READMEs?** [한국어](README.ko.md), [日本語](README.ja.md), and [简体中文](README.zh-CN.md) are translations of the product story. Homebrew, uninstall, and this troubleshooting section are maintained here.
 
-<details><summary><b>Do the shortcuts work with a regular keyboard and mouse?</b></summary>
-Yes. They don't depend on the trackpad at all, so they're handy for any remote‑desktop setup.
-</details>
+## How it works
 
-<details><summary><b>System Information still shows product ID 0x0324.</b></summary>
-That's expected. It's a display field and doesn't affect which driver is used.
-</details>
+Over Bluetooth, the USB-C trackpad speaks the same protocol as the Lightning Magic Trackpad 2. Sonoma already ships that driver. The cache still names the USB-C model, so the driver does not claim it, and the touch reports never reach an app.
 
-## Build from source
+`bt-spoof` (run as root from the Bluetooth page) edits one record in `/Library/Bluetooth/Library/Preferences/com.apple.MobileBluetooth.devices.plist`: `HIDProductID`, `DeviceIdProduct` when it matches, and the product-ID field inside `SdpCache`, from `0x0324` to `0x0265`. It checks the layout first, writes a root-only backup (`….tc-before-pid-spoof`, mode `0600`) once, replaces the cache, then restarts `bluetoothd`. If the check fails, it does not write.
 
-```sh
-# Requirements: Xcode Command Line Tools, Homebrew libusb + pkg-config, Node.js 22.13+
-brew install libusb pkg-config
-git clone https://github.com/souluk319/Trackpad-Anything.git
-cd Trackpad-Anything/GUI && npm ci && cd ..
+Over USB, `usb-helper` (libusb, statically linked, root) detaches the kernel driver on interface 1 of device `05ac:0324`, switches the device to multitouch mode, and streams frames to the in-app gesture engine. The engine posts ordinary macOS pointer, scroll, and Dock events. On quit it attaches the kernel driver again.
 
-TC_SIGN=adhoc bash scripts/build-gui.sh   # → build/Trackpad Anything.app
-bash scripts/test.sh                      # gesture engine + settings tests
-bash scripts/package-release.sh           # → build/release/*.zip
+The longer Bluetooth investigation (Korean) is [docs/BLUETOOTH-INVESTIGATION.ko.md](docs/BLUETOOTH-INVESTIGATION.ko.md).
+
+```mermaid
+flowchart LR
+  A["USB-C trackpad, PID 0x0324"] -->|"Bluetooth cache PID to 0x0265"| B["macOS Magic Trackpad 2 driver"]
+  A -->|"usb-helper, while the app runs"| C["In-app gesture engine"]
 ```
 
-For day‑to‑day development, `python3 scripts/setup-local-signing.py` creates a stable local signing identity, so macOS keeps the Accessibility permission across rebuilds. See [docs/LOCAL-SIGNING.ko.md](docs/LOCAL-SIGNING.ko.md).
+## Contributing
 
-Translations live in [`scripts/locales.py`](scripts/locales.py). It generates `GUI/src/locales.json` and fails if a string used in the code has no translation.
+Hardware reports from other Apple Silicon Macs on macOS 14 are the most useful contribution. Bug reports need the macOS version, the trackpad model, and logs. See [CONTRIBUTING.md](CONTRIBUTING.md) for the build, tests, and pull-request notes.
 
-<details>
-<summary>Project layout</summary>
+Issue templates: [bug report](.github/ISSUE_TEMPLATE/bug_report.yml) and [feature request](.github/ISSUE_TEMPLATE/feature_request.yml).
 
-```
-Sources/App            Native host (menu bar, shortcuts, WebKit UI bridge, settings mirror, i18n)
-Sources/Core           Gesture engine (USB frames → macOS events)
-Sources/USBHelper      Root USB helper (libusb)
-Sources/BluetoothSetup bt-spoof: Bluetooth cache product-ID tool
-Sources/Command        space-command CLI
-GUI/                   Settings UI (React + Astryx)
-scripts/               Build, release, signing, brand assets, translations
-tests/                 Engine and settings tests
-```
-</details>
+## Credits and license
 
-## Credits
+[GPL-3.0](LICENSE) © 2026 KUGNUS LAB.
 
-- **Bluetooth product‑ID approach:** idea from [GianMarioBen/MagicTrackPadCatalina](https://github.com/GianMarioBen/MagicTrackPadCatalina/pull/1) (macOS Catalina). Trackpad Anything is an independent implementation for the Sonoma cache format.
-- **Protocol references:** Linux [`hid-magicmouse`](https://github.com/torvalds/linux/blob/master/drivers/hid/hid-magicmouse.c), [MagicTrackpad2ForWindows](https://github.com/vitoplantamura/MagicTrackpad2ForWindows), [mr-cal/Linux-Magic-Trackpad-2-USB-C-Driver](https://github.com/mr-cal/Linux-Magic-Trackpad-2-USB-C-Driver).
-- **Dock notifications:** based on [LinearMouse DockKit](https://github.com/linearmouse/linearmouse) (MIT).
-- **UI:** [Astryx](https://www.npmjs.com/package/@astryxdesign/core) (MIT), [Heroicons](https://heroicons.com) (MIT). **USB:** [libusb](https://libusb.info) (LGPL‑2.1, statically linked).
+- Bluetooth product-ID idea: [GianMarioBen/MagicTrackPadCatalina](https://github.com/GianMarioBen/MagicTrackPadCatalina/pull/1) (Catalina). This repository is a separate implementation for the Sonoma cache.
+- Protocol references: Linux [`hid-magicmouse`](https://github.com/torvalds/linux/blob/master/drivers/hid/hid-magicmouse.c), [MagicTrackpad2ForWindows](https://github.com/vitoplantamura/MagicTrackpad2ForWindows), [mr-cal/Linux-Magic-Trackpad-2-USB-C-Driver](https://github.com/mr-cal/Linux-Magic-Trackpad-2-USB-C-Driver).
+- Dock notifications: [LinearMouse DockKit](https://github.com/linearmouse/linearmouse) (MIT).
+- UI: [Astryx](https://www.npmjs.com/package/@astryxdesign/core) (MIT), [Heroicons](https://heroicons.com) (MIT). USB: [libusb](https://libusb.info) (LGPL-2.1, statically linked). Notices: [docs/THIRD-PARTY.md](docs/THIRD-PARTY.md).
 
-## License
-
-[GPL‑3.0](LICENSE) © 2026 **KUGNUS LAB**
-
-Not affiliated with or endorsed by Apple Inc. Magic Trackpad, macOS and Mac are trademarks of Apple Inc.
+Not affiliated with or endorsed by Apple Inc. Magic Trackpad, macOS, and Mac are trademarks of Apple Inc.
